@@ -8,9 +8,9 @@
 
   <email-editor
     [options]="options"
-    (loaded)="editorLoaded($event)"
+    [scriptUrl]="scriptUrl"
+    (loaded)="editorLoaded()"
     (ready)="editorReady()"
-    (updated)="editorUpdated($event)"
     #editor
   ></email-editor>
 </div>

@@ -8,27 +8,20 @@ import {
 } from '@angular/core';
 import { loadScript } from './loadScript';
 import pkg from './source.json';
-import { filter, interval, take } from 'rxjs';
+import {
+  Editor,
+  Unlayer,
+  UnlayerOptions,
+  ToolsConfig,
+  JSONTemplate,
+} from '../types';
 
-declare module unlayer {
-  function init(object);
-  function createEditor(object);
-  function loadDesign(object);
-  function saveDesign(Function);
-  function exportHtml(Function);
-}
-
-export interface UnlayerOptions {
-  projectId?: number;
-  tools?: object;
-  appearance?: object;
-  locale?: string;
-}
+// Defined by the embed script that loadScript injects.
+declare const unlayer: Unlayer;
 
 let lastEditorId = 0;
 
 @Component({
-  // tslint:disable-next-line:component-selector
   selector: 'email-editor',
   templateUrl: './email-editor.component.html',
   styleUrls: ['./email-editor.component.css'],
@@ -37,7 +30,8 @@ export class EmailEditorComponent implements OnInit, AfterViewInit {
   @Input() editorId: string;
   @Input() options: UnlayerOptions = {};
   @Input() projectId: number;
-  @Input() tools: object;
+  @Input() scriptUrl: string;
+  @Input() tools: ToolsConfig;
   @Input() appearance: object;
   @Input() locale: string;
   @Input() id: string;
@@ -46,76 +40,64 @@ export class EmailEditorComponent implements OnInit, AfterViewInit {
 
   @Output() loaded = new EventEmitter();
   @Output() ready = new EventEmitter();
-  @Output() updated = new EventEmitter()
 
-  editor: any;
+  editor: Editor;
 
-  constructor() {
-    this.id = this.editorId || `editor-${++lastEditorId}`;
+  ngOnInit() {
+    if (!this.id) {
+      this.id = this.editorId || `editor-${++lastEditorId}`;
+    }
   }
 
-  ngOnInit() {}
-
   ngAfterViewInit() {
-    loadScript(this.loadEditor.bind(this));
+    loadScript(this.loadEditor.bind(this), this.scriptUrl);
   }
 
   protected loadEditor() {
-    interval(300)
-      .pipe(
-        filter(() => !!document.getElementById(this.id)),
-        take(1)
-      )
-      .subscribe(() => {
-        const options: UnlayerOptions = this.options || {};
+    const options: UnlayerOptions = this.options || {};
 
-        if (this.projectId) {
-          options.projectId = this.projectId;
-        }
+    if (this.projectId) {
+      options.projectId = this.projectId;
+    }
 
-        if (this.tools) {
-          options.tools = this.tools;
-        }
+    if (this.tools) {
+      options.tools = this.tools;
+    }
 
-        if (this.appearance) {
-          options.appearance = this.appearance;
-        }
+    if (this.appearance) {
+      options.appearance = this.appearance;
+    }
 
-        if (this.locale) {
-          options.locale = this.locale;
-        }
+    if (this.locale) {
+      options.locale = this.locale;
+    }
 
-        this.editor = unlayer.createEditor({
-          ...options,
-          id: this.id,
-          displayMode: 'email',
-          source: {
-            name: pkg.name,
-            version: pkg.version,
-          },
-        });
+    this.editor = unlayer.createEditor({
+      ...options,
+      id: this.id,
+      displayMode: 'email',
+      source: {
+        name: pkg.name,
+        version: pkg.version,
+      },
+    });
 
-        this.loaded.emit({});
+    this.loaded.emit({});
 
-        this.editor.addEventListener('editor:ready', () => {
-          this.ready.emit({});
-        });
-
-        this.editor.addEventListener('design:updated', (data) => {
-          this.updated.emit(data);
-        });
-      });
+    this.editor.addEventListener('editor:ready', () => {
+      this.ready.emit({});
+    });
   }
 
-  public loadDesign(data: object) {
+  public loadDesign(data: JSONTemplate) {
     this.editor.loadDesign(data);
   }
 
-  public saveDesign(cb: (data: object) => void) {
+  public saveDesign(cb: (data) => void) {
     this.editor.saveDesign(cb);
   }
 
-  public exportHtml(cb: (data: object) => void) {
+  public exportHtml(cb: (data) => void) {
     this.editor.exportHtml(cb);
   }
 }
