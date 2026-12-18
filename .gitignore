@@ -13,6 +13,7 @@
 .project
 .classpath
 .c9/
+.history
 *.launch
 .settings/
 *.sublime-workspace
@@ -26,7 +27,6 @@
 
 # misc
 /.sass-cache
-/.angular/cache
 /connect.lock
 /coverage
 /libpeerconnection.log
@@ -38,3 +38,5 @@ testem.log
 # System Files
 .DS_Store
 Thumbs.db
+
+.angular

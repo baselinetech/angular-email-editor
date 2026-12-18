@@ -1,9 +1,20 @@
 {
   "name": "@baselinetech/angular-email-editor",
-  "version": "17.0.0",
-  "private": false,
+  "version": "21.0.0",
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
   "peerDependencies": {
-    "@angular/common": "^17.0.0",
-    "@angular/core": "^17.0.0"
+    "@angular/common": "^21.0.0",
+    "@angular/core": "^21.0.0",
+    "unlayer-types": "latest"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/baselinetech/angular-email-editor.git"
+  },
+  "dependencies": {
+    "tslib": "^2.3.0"
   }
 }

@@ -2,6 +2,8 @@
 
 The excellent drag-n-drop email editor by [Unlayer](https://unlayer.com/embed) as a [Angular](https://angular.io/) _wrapper component_. This is the most powerful and developer friendly visual email builder for your app.
 
+> **Note:** This package is maintained by [Baseline](https://github.com/baselinetech/angular-email-editor). It is a fork of the [official Unlayer Angular Email Editor](https://github.com/unlayer/angular-email-editor), based on [bijanmmarkes' `ng-email-editor`](https://github.com/bijanmmarkes/angular-email-editor), which added support for Angular 15–21.
+
 |                                                           Video Overview                                                            |
 | :---------------------------------------------------------------------------------------------------------------------------------: |
 | [![Angular Email Editor](https://unroll-assets.s3.amazonaws.com/unlayervideotour.png)](https://www.youtube.com/watch?v=MIWhX-NF3j8) |
@@ -9,15 +11,29 @@ The excellent drag-n-drop email editor by [Unlayer](https://unlayer.com/embed) a
 
 ## Live Demo
 
-Check out the live demo here: https://angular-email-editor-demo.netlify.com/ ([Source Code](https://github.com/unlayer/angular-email-editor/tree/master/src))
+Unlayer hosts a live demo of the upstream component: https://angular-email-editor-demo.netlify.app/
+
+The demo app for this package is in the [src](https://github.com/baselinetech/angular-email-editor/tree/master/src) folder of this repository. Run it with `npm run build-lib && npm start`.
 
 ## Installation
 
 The easiest way to use Angular Email Editor is to install it from Npm or Yarn and include it in your own Angular build process.
 
 ```
-npm install @trippete/angular-email-editor --save
+npm install @baselinetech/angular-email-editor --save
 ```
+
+### Version Compatibility
+
+Install the version that matches your Angular version:
+
+| Angular Version | Package Version | Install Command |
+| --------------- | --------------- | --------------- |
+| 21.x.x          | 21.0.0          | `npm install @baselinetech/angular-email-editor@21.0.0` |
+| 17.x.x          | 17.0.0          | `npm install @baselinetech/angular-email-editor@17.0.0` |
+| 15.x.x          | 3.0.0           | `npm install @baselinetech/angular-email-editor@3.0.0` |
+
+Versions 17.0.0 and 3.0.0 were built from an earlier fork and differ slightly; see the [changelog](#changelog). For other Angular versions, see [`ng-email-editor`](https://github.com/bijanmmarkes/angular-email-editor).
 
 ## Usage
 
@@ -25,9 +41,10 @@ Next, you'll need to import the Email Editor module in your app's module.
 
 **app.module.ts**
 
-```ts
+> If you don't have an **app.module.ts** file, you can ignore this step and add `imports: [ EmailEditorModule ]` to your **app.component.ts** instead.
 
-import { EmailEditorModule } from 'angular-email-editor';
+```ts
+import { EmailEditorModule } from '@baselinetech/angular-email-editor';
 ...
 
 @NgModule({
@@ -41,24 +58,36 @@ import { EmailEditorModule } from 'angular-email-editor';
 
 ```ts
 import { Component, ViewChild } from '@angular/core';
-import { EmailEditorComponent } from 'angular-email-editor';
+import { EmailEditorComponent, EmailEditorModule } from '@baselinetech/angular-email-editor';
 
 @Component({
   selector: 'app-root',
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.css'],
+  imports: [EmailEditorModule],
 })
 export class AppComponent {
   title = 'angular-email-editor';
+  options: EmailEditorComponent['options'] = {
+    version: 'latest',
+    appearance: {
+      theme: 'modern_dark',
+    },
+  };
 
   @ViewChild(EmailEditorComponent)
-  private emailEditor: EmailEditorComponent;
+  private emailEditor!: EmailEditorComponent;
+
+  private get unlayer() {
+    return this.emailEditor.editor;
+  }
 
   // called when the editor is created
   editorLoaded() {
     console.log('editorLoaded');
     // load the design json here
-    // this.emailEditor.editor.loadDesign({});
+    // you can get the design json by calling unlayer.exportHtml (see below)
+    // this.unlayer.loadDesign({ /* json object here */ });
   }
 
   // called when the editor has finished loading
@@ -67,9 +96,10 @@ export class AppComponent {
   }
 
   exportHtml() {
-    this.emailEditor.editor.exportHtml((data) =>
-      console.log('exportHtml', data)
-    );
+    this.unlayer.exportHtml((result) => {
+      // result object format: { html: string, design: object, amp: object, chunks: object }
+      console.log('exportHtml', result);
+    });
   }
 }
 ```
@@ -80,13 +110,32 @@ export class AppComponent {
 <div class="container">
   <button (click)="exportHtml()">Export</button>
   <email-editor
-    (loaded)="editorLoaded($event)"
-    (ready)="editorReady($event)"
+    [options]="options"
+    (loaded)="editorLoaded()"
+    (ready)="editorReady()"
   ></email-editor>
 </div>
 ```
 
+**Skip Lib Check**
+
+Set `skipLibCheck: true` in `tsconfig.json`.
+
+**tsconfig.json**
+
+```ts
+{
+  "compilerOptions": {
+    "skipLibCheck": true,
+  }
+}
+```
+
+See the [example source](https://github.com/baselinetech/angular-email-editor/tree/master/src) for a reference implementation.
+
 ### Methods
+
+All unlayer methods are available in `this.unlayer`. Here are the most used ones:
 
 | method         | params              | description                                             |
 | -------------- | ------------------- | ------------------------------------------------------- |
@@ -94,7 +143,8 @@ export class AppComponent {
 | **saveDesign** | `Function callback` | Returns the design JSON in a callback function          |
 | **exportHtml** | `Function callback` | Returns the design HTML and JSON in a callback function |
 
-See the [example source](https://github.com/unlayer/angular-email-editor/tree/master/src) for a reference implementation.
+See the [Unlayer Docs](https://docs.unlayer.com/) for all available methods, or log the object in the console to explore it.
+
 
 ### Properties
 
@@ -121,4 +171,23 @@ You can submit new language translations by creating a PR on this GitHub repo: h
 
 ### License
 
-Copyright (c) 2021 Unlayer. [MIT](LICENSE) Licensed.
+Copyright (c) 2025 Unlayer. [MIT](LICENSE) Licensed.
+
+## Changelog
+
+### Version 21.0.0
+- Rebased onto [`ng-email-editor`](https://github.com/bijanmmarkes/angular-email-editor) 21.0.0, adding Angular 21 support
+- Added the `scriptUrl` input
+- Added typings for `options`, `tools` and `editor` through the new `unlayer-types` peer dependency
+- The `editorId` input now takes effect
+- Removed the `updated` output that 17.0.0 had. Use `editor.addEventListener('design:updated', callback)` instead
+- Updated to TypeScript 5.9 and the ES2022 target
+
+### Version 17.0.0
+- Angular 17 support, built from an earlier fork
+
+### Version 3.0.0
+- Angular 15 support, built from an earlier fork
+
+### Earlier history
+The code in 21.0.0 was previously released for Angular 15–21 as `ng-email-editor` 15.2.0–21.0.0. See [that project](https://github.com/bijanmmarkes/angular-email-editor) for its changelog.
