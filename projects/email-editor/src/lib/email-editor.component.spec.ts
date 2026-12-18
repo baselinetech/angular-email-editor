@@ -28,7 +28,7 @@ describe('EmailEditorComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      declarations: [ EmailEditorComponent ]
+      imports: [ EmailEditorComponent ]
     })
     .compileComponents();
 

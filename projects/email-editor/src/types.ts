@@ -1,26 +1,16 @@
-/// <reference path="../../../node_modules/unlayer-types/embed.d.ts" />
+/// <reference types="unlayer-types/embed" />
+// ng-packagr drops this reference from the built declarations, so
+// scripts/add-types-reference.mjs adds it back after `ng build email-editor`.
 
-import Embed from 'embed/index';
-import { Editor as EditorClass } from 'embed/Editor';
+import Embed from 'packages/editor/src/embed/index';
+import { Editor as EditorClass } from 'packages/editor/src/embed/Editor';
 import {
   JSONTemplate as JSONTemplateType,
   ToolsConfig as ToolsConfigInterface,
-} from 'state/types/types';
+} from 'packages/editor/src/state/types/types';
 
 export type Unlayer = typeof Embed;
 export type UnlayerOptions = Parameters<Unlayer['createEditor']>[0];
 export type Editor = InstanceType<typeof EditorClass>;
-
 export type ToolsConfig = ToolsConfigInterface;
-
 export type JSONTemplate = JSONTemplateType;
-
-export interface EditorRef {
-  editor: Editor | null;
-}
-
-declare global {
-  interface Window {
-    __unlayer_lastEditorId: number;
-  }
-}

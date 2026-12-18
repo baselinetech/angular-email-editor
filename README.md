@@ -37,38 +37,21 @@ Versions 17.0.0 and 3.0.0 were built from an earlier fork and differ slightly; s
 
 ## Usage
 
-Next, you'll need to import the Email Editor module in your app's module.
-
-**app.module.ts**
-
-> If you don't have an **app.module.ts** file, you can ignore this step and add `imports: [ EmailEditorModule ]` to your **app.component.ts** instead.
-
-```ts
-import { EmailEditorModule } from '@baselinetech/angular-email-editor';
-...
-
-@NgModule({
-  ...
-  imports: [ EmailEditorModule ],
-  ...
-});
-```
+`EmailEditorComponent` is a standalone component. Import it into the component that shows the editor:
 
 **app.component.ts**
 
 ```ts
 import { Component, ViewChild } from '@angular/core';
-import { EmailEditorComponent, EmailEditorModule } from '@baselinetech/angular-email-editor';
+import { EmailEditorComponent, UnlayerOptions } from '@baselinetech/angular-email-editor';
 
 @Component({
   selector: 'app-root',
   templateUrl: './app.component.html',
-  styleUrls: ['./app.component.css'],
-  imports: [EmailEditorModule],
+  imports: [EmailEditorComponent],
 })
 export class AppComponent {
-  title = 'angular-email-editor';
-  options: EmailEditorComponent['options'] = {
+  options: UnlayerOptions = {
     version: 'latest',
     appearance: {
       theme: 'modern_dark',
@@ -117,16 +100,22 @@ export class AppComponent {
 </div>
 ```
 
-**Skip Lib Check**
+Apps that use NgModules can import `EmailEditorModule` instead, which exports the same component.
 
-Set `skipLibCheck: true` in `tsconfig.json`.
+**Types**
 
-**tsconfig.json**
+The package exports `UnlayerOptions`, `Editor`, `JSONTemplate`, `ToolsConfig` and `Unlayer`. They come from the `unlayer-types` package, so install it alongside this one:
 
-```ts
+```
+npm install unlayer-types --save-dev
+```
+
+`unlayer-types` has type errors of its own, so set `skipLibCheck: true` in `tsconfig.json`:
+
+```json
 {
   "compilerOptions": {
-    "skipLibCheck": true,
+    "skipLibCheck": true
   }
 }
 ```
@@ -148,12 +137,15 @@ See the [Unlayer Docs](https://docs.unlayer.com/) for all available methods, or 
 
 ### Properties
 
-- `editorId` `String` HTML div id of the container where the editor will be embedded (optional)
+- `id` `String` HTML div id of the container where the editor will be embedded (optional; generated when not set)
+- `editorId` `String` used as the container id when `id` is not set (optional)
 - `minHeight` `String` minimum height to initialize the editor with (default 500px)
-- `options` `Object` options passed to the Unlayer editor instance (default {})
-- `tools` `Object` configuration for the built-in and custom tools (default {})
-- `appearance` `Object` configuration for appearance and theme (default {})
+- `options` `UnlayerOptions` options passed to the Unlayer editor instance (default {})
+- `tools` `ToolsConfig` configuration for the built-in and custom tools (optional)
+- `appearance` `Object` configuration for appearance and theme (optional)
 - `projectId` `Integer` Unlayer project ID (optional)
+- `locale` `String` editor language, such as `en-US` (optional)
+- `scriptUrl` `String` URL of Unlayer's embed script (default `https://editor.unlayer.com/embed.js?2`)
 - `loaded` `Function` called when the editor instance is created
 - `ready` `Function` called when the editor has finished loading
 
@@ -178,7 +170,9 @@ Copyright (c) 2025 Unlayer. [MIT](LICENSE) Licensed.
 ### Version 21.0.0
 - Rebased onto [`ng-email-editor`](https://github.com/bijanmmarkes/angular-email-editor) 21.0.0, adding Angular 21 support
 - Added the `scriptUrl` input
-- Added typings for `options`, `tools` and `editor` through the new `unlayer-types` peer dependency
+- Added typings for `options`, `tools` and `editor` through the new `unlayer-types` peer dependency (`^1.365.0`), and exported them as `UnlayerOptions`, `ToolsConfig`, `Editor`, `JSONTemplate` and `Unlayer`
+- Made `EmailEditorComponent` standalone; `EmailEditorModule` still exports it
+- Removed the empty `EmailEditorService`
 - The `editorId` input now takes effect
 - Removed the `updated` output that 17.0.0 had. Use `editor.addEventListener('design:updated', callback)` instead
 - Updated to TypeScript 5.9 and the ES2022 target

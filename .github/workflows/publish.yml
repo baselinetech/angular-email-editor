@@ -11,29 +11,42 @@ permissions:
 
 jobs:
   publish:
-    runs-on: ubuntu-latest    
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
-      
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version-file: '.nvmrc'
+          cache: 'npm'
           registry-url: 'https://registry.npmjs.org'
-      
+
+      # npm trusted publishing (OIDC, no token) needs a newer npm than Node 20 ships.
       - name: Update npm to latest
         run: npm install -g npm@latest
-      
+
       - name: Install dependencies
-        run: npm install
-      
+        run: npm ci
+
       - name: Build library
         run: npm run build-lib
-      
+
+      - name: Test
+        run: npm test -- --watch=false --browsers=ChromeHeadless
+
+      - name: Check tag matches package version
+        run: |
+          version="v$(node -p "require('./projects/email-editor/package.json').version")"
+          if [ "$version" != "$GITHUB_REF_NAME" ]; then
+            echo "Tag $GITHUB_REF_NAME does not match package version $version"
+            exit 1
+          fi
+
       - name: Copy README
         run: npm run copy-readme
-      
+
       - name: Publish to NPM
         working-directory: dist/email-editor
         run: npm publish

@@ -8,15 +8,16 @@ import {
 } from '@angular/core';
 import { loadScript } from './loadScript';
 import pkg from './source.json';
-import { Editor, UnlayerOptions, ToolsConfig, JSONTemplate } from '../types';
+import {
+  Editor,
+  Unlayer,
+  UnlayerOptions,
+  ToolsConfig,
+  JSONTemplate,
+} from '../types';
 
-declare namespace unlayer {
-  function init(object);
-  function createEditor(object);
-  function loadDesign(object);
-  function saveDesign(Function);
-  function exportHtml(Function);
-}
+// Defined by the embed script that loadScript injects.
+declare const unlayer: Unlayer;
 
 let lastEditorId = 0;
 
@@ -24,7 +25,6 @@ let lastEditorId = 0;
   selector: 'email-editor',
   templateUrl: './email-editor.component.html',
   styleUrls: ['./email-editor.component.css'],
-  standalone: false
 })
 export class EmailEditorComponent implements OnInit, AfterViewInit {
   @Input() editorId: string;
@@ -42,8 +42,6 @@ export class EmailEditorComponent implements OnInit, AfterViewInit {
   @Output() ready = new EventEmitter();
 
   editor: Editor;
-
-  constructor() {}
 
   ngOnInit() {
     if (!this.id) {

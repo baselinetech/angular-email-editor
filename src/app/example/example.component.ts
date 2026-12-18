@@ -1,5 +1,5 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
-import { EmailEditorComponent, EmailEditorModule } from 'email-editor';
+import { EmailEditorComponent, UnlayerOptions } from 'email-editor';
 
 import sample from './sample.json';
 
@@ -7,11 +7,10 @@ import sample from './sample.json';
   selector: 'app-example',
   templateUrl: './example.component.html',
   styleUrls: ['./example.component.css'],
-  standalone: true,
-  imports: [EmailEditorModule]
+  imports: [EmailEditorComponent]
 })
 export class ExampleComponent implements OnInit {
-  options: EmailEditorComponent['options'] = {
+  options: UnlayerOptions = {
     version: 'latest',
     appearance: {
       theme: 'modern_dark',

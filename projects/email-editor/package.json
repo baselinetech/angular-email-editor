@@ -8,7 +8,7 @@
   "peerDependencies": {
     "@angular/common": "^21.0.0",
     "@angular/core": "^21.0.0",
-    "unlayer-types": "latest"
+    "unlayer-types": "^1.365.0"
   },
   "repository": {
     "type": "git",
